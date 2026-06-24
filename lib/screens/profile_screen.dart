@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_constants.dart';
 import '../models/students.dart';
+import '../utils/navigation_helper.dart';
 import 'profile_task_list_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -20,7 +22,7 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('Profile'),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppConstants.screenPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -33,12 +35,12 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingLG),
             Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: AppConstants.cardElevation,
+              shape: AppConstants.cardShape,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppConstants.screenPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -46,11 +48,11 @@ class ProfileScreen extends StatelessWidget {
                       student.name,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppConstants.spacingSM),
                     Text('ID: ${student.studentID}'),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppConstants.spacingXS),
                     Text('Programme: ${student.programme}'),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppConstants.spacingXS),
                     Text('Level: ${student.level}'),
                   ],
                 ),
@@ -59,15 +61,14 @@ class ProfileScreen extends StatelessWidget {
             const Spacer(),
             ElevatedButton(
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ProfileTaskListScreen(),
-                  ),
+                NavigationHelper.push(
+                  context,
+                  const ProfileTaskListScreen(),
                 );
               },
               child: const Text('View Tasks'),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.spacingMD),
             ElevatedButton(
               onPressed: () {
                 // TODO: Implement edit profile action

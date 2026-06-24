@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../constants/app_constants.dart';
 import '../models/task.dart';
+import '../services/task_storage_service.dart';
+import '../utils/date_formatter.dart';
+import '../widgets/app_text_field.dart';
 
 class ProfileTaskListScreen extends StatefulWidget {
   const ProfileTaskListScreen({super.key});
@@ -11,7 +14,7 @@ class ProfileTaskListScreen extends StatefulWidget {
 }
 
 class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
-  static const _storageKey = 'tasks';
+  final _storageService = TaskStorageService();
 
   List<Task> _tasks = [];
 
@@ -40,32 +43,13 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
       ];
 
   Future<void> _loadTasks() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonString = prefs.getString(_storageKey);
-
-    if (jsonString != null) {
-      try {
-        _tasks = Task.listFromJson(jsonString);
-      } catch (_) {
-        _tasks = _defaultTasks;
-      }
-    } else {
-      _tasks = _defaultTasks;
-    }
-
+    final loaded = await _storageService.loadTasks();
+    _tasks = loaded ?? _defaultTasks;
     setState(() {});
   }
 
   Future<void> _saveTasks() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_storageKey, Task.listToJson(_tasks));
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
-    return '$day/$month/$year';
+    await _storageService.saveTasks(_tasks);
   }
 
   Future<void> _showAddTaskDialog() async {
@@ -83,22 +67,22 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(
+                  AppTextField(
                     controller: titleController,
-                    decoration: const InputDecoration(labelText: 'Title'),
+                    label: 'Title',
                   ),
-                  TextField(
+                  AppTextField(
                     controller: courseCodeController,
-                    decoration: const InputDecoration(labelText: 'Course code'),
+                    label: 'Course code',
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppConstants.spacingMD),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
                           dueDate == null
                               ? 'No due date selected'
-                              : 'Due: ${_formatDate(dueDate!)}',
+                              : 'Due: ${DateFormatter.dayMonthYear(dueDate!)}',
                         ),
                       ),
                       TextButton(
@@ -162,20 +146,20 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
         title: const Text('Task List'),
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: AppConstants.screenPadding,
         itemCount: _tasks.length,
         itemBuilder: (context, index) {
           final task = _tasks[index];
           return Card(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.only(bottom: AppConstants.spacingMD),
             child: ListTile(
               title: Text(task.title),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(task.courseCode),
-                  const SizedBox(height: 4),
-                  Text('Due: ${_formatDate(task.dueDate)}'),
+                  const SizedBox(height: AppConstants.spacingXS),
+                  Text('Due: ${DateFormatter.dayMonthYear(task.dueDate)}'),
                 ],
               ),
               trailing: Checkbox(
