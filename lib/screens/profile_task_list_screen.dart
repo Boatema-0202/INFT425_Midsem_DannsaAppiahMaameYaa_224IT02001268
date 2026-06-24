@@ -40,25 +40,52 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
       ];
 
   Future<void> _loadTasks() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonString = prefs.getString(_storageKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonString = prefs.getString(_storageKey);
 
-    if (jsonString != null) {
-      try {
-        _tasks = Task.listFromJson(jsonString);
-      } catch (_) {
+      if (jsonString != null) {
+        try {
+          _tasks = Task.listFromJson(jsonString);
+        } on FormatException catch (e) {
+          debugPrint('Failed to parse stored tasks (corrupt data): $e');
+          _tasks = _defaultTasks;
+          _showErrorSnackBar('Stored tasks were corrupted. Loaded defaults.');
+        } on TypeError catch (e) {
+          debugPrint('Type error while parsing tasks: $e');
+          _tasks = _defaultTasks;
+          _showErrorSnackBar('Stored tasks had invalid format. Loaded defaults.');
+        }
+      } else {
         _tasks = _defaultTasks;
       }
-    } else {
+    } catch (e) {
+      debugPrint('Error loading tasks from storage: $e');
       _tasks = _defaultTasks;
+      _showErrorSnackBar('Could not load tasks. Using defaults.');
     }
 
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Future<void> _saveTasks() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_storageKey, Task.listToJson(_tasks));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_storageKey, Task.listToJson(_tasks));
+    } catch (e) {
+      debugPrint('Error saving tasks to storage: $e');
+      _showErrorSnackBar('Failed to save tasks. Changes may be lost.');
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red.shade700,
+      ),
+    );
   }
 
   String _formatDate(DateTime date) {

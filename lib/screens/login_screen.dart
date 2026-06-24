@@ -25,12 +25,40 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    // For this exercise, we just print entered credentials.
+    if (email.isEmpty) {
+      _showError('Please enter your email address.');
+      return;
+    }
+
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _showError('Please enter a valid email address.');
+      return;
+    }
+
+    if (password.isEmpty) {
+      _showError('Please enter your password.');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showError('Password must be at least 6 characters.');
+      return;
+    }
+
     // A real app would authenticate with Firebase Auth.
-    debugPrint('Sign in requested with email: $email, password: $password');
+    debugPrint('Sign in requested with email: $email');
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Signed in as $email')),
+    );
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red.shade700,
+      ),
     );
   }
 
