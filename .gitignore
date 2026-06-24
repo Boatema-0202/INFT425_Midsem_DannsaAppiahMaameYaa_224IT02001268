@@ -43,3 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase configuration (may contain API keys)
+**/google-services.json
+**/GoogleService-Info.plist
+lib/firebase_options.dart
+**/firebase_app_id_file.json
+
+# Environment and secret files
+.env
+.env.*
+*.key
+*.keystore
+*.jks

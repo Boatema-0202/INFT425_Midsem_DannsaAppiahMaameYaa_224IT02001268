@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,7 +48,8 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
     if (jsonString != null) {
       try {
         _tasks = Task.listFromJson(jsonString);
-      } catch (_) {
+      } on FormatException catch (e) {
+        developer.log('Corrupted task data, resetting to defaults', error: e);
         _tasks = _defaultTasks;
       }
     } else {
@@ -85,10 +88,12 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
                 children: [
                   TextField(
                     controller: titleController,
+                    maxLength: 100,
                     decoration: const InputDecoration(labelText: 'Title'),
                   ),
                   TextField(
                     controller: courseCodeController,
+                    maxLength: 20,
                     decoration: const InputDecoration(labelText: 'Course code'),
                   ),
                   const SizedBox(height: 12),
@@ -132,12 +137,17 @@ class _ProfileTaskListScreenState extends State<ProfileTaskListScreen> {
                           dueDate == null
                       ? null
                       : () async {
+                          final title = titleController.text.trim();
+                          final courseCode = courseCodeController.text.trim();
+                          if (title.length > 100 || courseCode.length > 20) {
+                            return;
+                          }
                           final navigator = Navigator.of(context);
                           setState(() {
                             _tasks.add(
                               Task(
-                                title: titleController.text.trim(),
-                                courseCode: courseCodeController.text.trim(),
+                                title: title,
+                                courseCode: courseCode,
                                 dueDate: dueDate!,
                               ),
                             );
