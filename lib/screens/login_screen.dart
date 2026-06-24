@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_constants.dart';
 import '../models/students.dart';
+import '../utils/navigation_helper.dart';
+import '../widgets/app_text_field.dart';
 import 'profile_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -42,11 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
       level: 200,
     );
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ProfileScreen(student: student),
-      ),
-    );
+    NavigationHelper.push(context, ProfileScreen(student: student));
   }
 
   @override
@@ -54,27 +53,27 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppConstants.screenPadding,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TextField(
+            AppTextField(
               controller: _emailController,
+              label: 'Email',
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
             ),
-            const SizedBox(height: 12),
-            TextField(
+            const SizedBox(height: AppConstants.spacingMD),
+            AppTextField(
               controller: _passwordController,
+              label: 'Password',
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppConstants.spacingXL),
             ElevatedButton(
               onPressed: _signIn,
               child: const Text('Sign in'),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppConstants.spacingMD),
             TextButton(
               onPressed: _goToProfile,
               child: const Text('Profile'),
